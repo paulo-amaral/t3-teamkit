@@ -1,0 +1,209 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "t3-teamkit team",
+  "type": "object",
+  "required": [
+    "name",
+    "root",
+    "groups"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "root": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "agents"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "enum": [
+              "crown",
+              "code-xml",
+              "chart-column",
+              "megaphone",
+              "folder",
+              "file-pen-line",
+              "receipt",
+              "telescope",
+              "plug",
+              "briefcase-business",
+              "target",
+              "lightbulb",
+              "shield-check",
+              "palette",
+              "book-open",
+              "users",
+              "rocket",
+              "terminal",
+              "plane",
+              "message-circle",
+              "calendar",
+              "globe",
+              "compass",
+              "database",
+              "bug",
+              "server",
+              "heart-pulse",
+              "graduation-cap"
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "enum": [
+                  "amber",
+                  "orange",
+                  "red",
+                  "pink",
+                  "violet",
+                  "blue",
+                  "sky",
+                  "teal",
+                  "green",
+                  "brown",
+                  "slate",
+                  "dark"
+                ]
+              },
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            ]
+          },
+          "folders": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "agents": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "model"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "lead": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "enum": [
+                    "think",
+                    "build",
+                    "review",
+                    "research",
+                    "design",
+                    "write",
+                    "ops"
+                  ]
+                },
+                "model": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(claude|codex|gemini):(strong|balanced|fast)$"
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "provider",
+                        "model"
+                      ],
+                      "properties": {
+                        "provider": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string"
+                        },
+                        "options": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "mission": {
+                  "type": "string"
+                },
+                "does": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "output": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "never": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "instructions": {
+                  "type": "string"
+                },
+                "folders": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "skills": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "memories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "routines": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

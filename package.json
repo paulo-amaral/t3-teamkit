@@ -1,0 +1,17 @@
+{
+  "name": "t3-teamkit",
+  "version": "0.1.0",
+  "description": "Build a complete AI dev team in T3 Code in one command. Interactive wizard, multi-provider model routing, OpenBot migration and a setup doctor.",
+  "type": "module",
+  "bin": { "t3-teamkit": "bin/cli.js" },
+  "files": ["bin", "src", "templates", "schema", "README.md", "LICENSE"],
+  "engines": { "node": ">=20.12" },
+  "scripts": { "test": "node --test", "start": "node bin/cli.js" },
+  "repository": { "type": "git", "url": "git+https://github.com/paulo-amaral/t3-teamkit.git" },
+  "bugs": "https://github.com/paulo-amaral/t3-teamkit/issues",
+  "homepage": "https://github.com/paulo-amaral/t3-teamkit#readme",
+  "keywords": ["t3code", "t3-code", "ai-agents", "agent-team", "multi-agent", "claude-code", "codex", "gemini", "antigravity", "openbot", "agents-md", "tui", "cli", "developer-tools"],
+  "author": "Paulo Amaral (https://github.com/paulo-amaral)",
+  "license": "MIT",
+  "dependencies": { "@clack/prompts": "^1.9.1", "picocolors": "^1.1.1" }
+}

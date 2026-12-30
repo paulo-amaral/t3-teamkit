@@ -1,0 +1,9 @@
+name: Something does not work
+description: Tell us what happened
+body:
+  - type: textarea
+    attributes: { label: What did you run, and what happened?, description: Remove names, paths and instructions that are private. }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Output of "t3-teamkit doctor", render: text }
+    validations: { required: true }

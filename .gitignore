@@ -1,0 +1,6 @@
+node_modules/
+*.log
+.DS_Store
+# Exports can hold private instructions and memories. Never commit them here.
+openbot-export*/
+*.local.json
