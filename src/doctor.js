@@ -14,6 +14,8 @@ export const SETTINGS = [
   { key: "requireConnectDeviceApproval", want: true, absent: false, good: (v) => v === true, label: "Approve new devices", why: "A new phone or browser needs a code from you, even with your password." },
 ];
 
+const isJsonObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+
 export async function checkup() {
   const out = [];
   const add = (state, label, detail, extra = {}) => out.push({ state, label, detail, ...extra });
@@ -43,6 +45,7 @@ export async function checkup() {
   const file = t3.settingsFile();
   if (fs.existsSync(file)) {
     try { settings = JSON.parse(fs.readFileSync(file, "utf8")); } catch { add("bad", "T3 Code settings", `${tilde(file)} is not valid JSON.`); return out; }
+    if (!isJsonObject(settings)) { add("bad", "T3 Code settings", `${tilde(file)} must be a JSON object.`); return out; }
   }
   for (const s of SETTINGS) {
     const value = s.key in settings ? settings[s.key] : s.absent;

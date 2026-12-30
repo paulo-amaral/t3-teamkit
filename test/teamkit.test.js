@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { fixSettings } from "../src/doctor.js";
+import { checkup, fixSettings } from "../src/doctor.js";
 import { PROVIDERS, resolveModel, routeModels } from "../src/models.js";
 import { applyTheme } from "../src/names.js";
 import { readOpenBot, toTeam } from "../src/openbot.js";
@@ -128,6 +128,17 @@ test("openbot command goes from export to T3 Code", () => {
   assert.equal(Object.keys(t3State(dir).projects).length, 2);
   for (const d of [".claude", ".agents"]) assert.ok(fs.existsSync(path.join(root, "engineering", d, "skills/bug-triage/SKILL.md")));
   assert.match(fs.readFileSync(path.join(root, "leads/ROUTINES.md"), "utf8"), /09:00/);
+});
+
+for (const json of ["null", "[]", "1", '"x"']) test(`doctor reports settings.json containing ${json}`, async (t) => {
+  const dir = tmp(), bin = fakeT3(dir), env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = { ...env, PATH: `${bin}${path.delimiter}${env.PATH}`, T3CODE_HOME: dir };
+  fs.mkdirSync(path.join(dir, "userdata"));
+  fs.writeFileSync(path.join(dir, "userdata/settings.json"), json);
+  const item = (await checkup()).find((s) => s.label === "T3 Code settings");
+  assert.equal(item?.state, "bad");
+  assert.match(item.detail, /must be a JSON object/);
 });
 
 test("doctor --fix changes only the chosen keys and keeps a backup", () => {
