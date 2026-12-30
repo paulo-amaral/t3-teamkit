@@ -141,6 +141,18 @@ for (const json of ["null", "[]", "1", '"x"']) test(`doctor reports settings.jso
   assert.match(item.detail, /must be a JSON object/);
 });
 
+for (const json of ["null", "[]", "1", '"x"']) test(`doctor --fix refuses settings.json containing ${json} without writing`, (t) => {
+  const dir = tmp(), env = process.env, userdata = path.join(dir, "userdata");
+  t.after(() => { process.env = env; });
+  process.env = { ...env, T3CODE_HOME: dir };
+  const file = path.join(userdata, "settings.json"), bytes = Buffer.from(json);
+  fs.mkdirSync(userdata);
+  fs.writeFileSync(file, bytes);
+  assert.throws(() => fixSettings(["defaultRuntimeMode"]), /settings\.json must be a JSON object/);
+  assert.deepEqual(fs.readFileSync(file), bytes);
+  assert.deepEqual(fs.readdirSync(userdata), ["settings.json"]);
+});
+
 test("doctor --fix changes only the chosen keys and keeps a backup", () => {
   const dir = tmp(); process.env.T3CODE_HOME = dir;
   fs.mkdirSync(path.join(dir, "userdata"));

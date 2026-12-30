@@ -15,6 +15,7 @@ export const SETTINGS = [
 ];
 
 const isJsonObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const settingsObjectError = (file) => `${tilde(file)} must be a JSON object.`;
 
 export async function checkup() {
   const out = [];
@@ -45,7 +46,7 @@ export async function checkup() {
   const file = t3.settingsFile();
   if (fs.existsSync(file)) {
     try { settings = JSON.parse(fs.readFileSync(file, "utf8")); } catch { add("bad", "T3 Code settings", `${tilde(file)} is not valid JSON.`); return out; }
-    if (!isJsonObject(settings)) { add("bad", "T3 Code settings", `${tilde(file)} must be a JSON object.`); return out; }
+    if (!isJsonObject(settings)) { add("bad", "T3 Code settings", settingsObjectError(file)); return out; }
   }
   for (const s of SETTINGS) {
     const value = s.key in settings ? settings[s.key] : s.absent;
@@ -58,6 +59,7 @@ export async function checkup() {
 export function fixSettings(keys) {
   const file = t3.settingsFile();
   const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  if (!isJsonObject(current)) throw new Error(settingsObjectError(file));
   let backup = null;
   if (fs.existsSync(file)) { backup = `${file}.teamkit-${new Date().toISOString().replace(/[:.]/g, "-")}.bak`; fs.copyFileSync(file, backup); }
   for (const s of SETTINGS) if (keys.includes(s.key)) current[s.key] = s.want;
