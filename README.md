@@ -32,8 +32,8 @@ Want to look first? Add `--dry-run` to any command. It shows the plan and change
 
 ## Why use it
 
-- **Nobody grades their own work.** With two or more subscriptions, the model that reviews never comes from the provider that wrote the code. It also gets your original request, to catch work that solved the wrong problem.
-- **Permissions come first.** Before it creates agents, the wizard checks if they would get full access to your computer, and offers Auto.
+- **Nobody grades their own work.** With two or more subscriptions, the model that reviews never comes from the provider that wrote the code. Leads are instructed to pass on your exact request. Reviewers check it first and ask for it if missing.
+- **Permissions come first.** Before it creates agents, the wizard checks if they would get full access to your computer, and offers Auto. With `--yes`, it only warns and keeps the current setting.
 - **A plan runs out, work goes on.** `switch --to codex` moves only the paused agents, conversations included. Run it again later to bring them home.
 - **It moves your OpenBot agents.** Names, groups, instructions, models, folders, skills and routines. OpenBot is only read.
 - **Your team is a file.** `team.json` can be reviewed, versioned and shared like code.
@@ -98,6 +98,8 @@ npx github:paulo-amaral/t3-teamkit openbot
 | Model, provider and effort | Avatars |
 | Extra folders and custom skills | Built-in `openbot-*` skills |
 | Memories, only if you say yes | Routines start as a list to recreate |
+
+OpenBot imports keep their instructions. To assign review duties, import with `--files-only`, set `"kind": "review"` on reviewers and `"lead": true` on the lead in `team.json`, then run `t3-teamkit apply ./my-agents/team.json --root ./new-team` using your export path and an empty destination. Existing agent files are preserved.
 
 Text that looks like a key or token is replaced before it is written. Full guide: [OpenBot to T3 Code](docs/openbot-to-t3-code.md).
 

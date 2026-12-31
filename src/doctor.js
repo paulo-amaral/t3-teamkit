@@ -68,7 +68,12 @@ export function newThreadsHaveFullAccess() {
 /** Changes only the keys you picked, after a backup. T3 Code reads the file again by itself. */
 export function fixSettings(keys) {
   const file = t3.settingsFile();
-  const current = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  let current = {};
+  if (fs.existsSync(file)) {
+    const raw = fs.readFileSync(file, "utf8");
+    try { current = JSON.parse(raw); }
+    catch { throw new Error(`${tilde(file)} is not valid JSON. Fix the file and try again.`); }
+  }
   if (!isJsonObject(current)) throw new Error(settingsObjectError(file));
   let backup = null;
   if (fs.existsSync(file)) { backup = `${file}.teamkit-${new Date().toISOString().replace(/[:.]/g, "-")}.bak`; fs.copyFileSync(file, backup); }
