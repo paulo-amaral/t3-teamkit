@@ -32,7 +32,8 @@ Want to look first? Add `--dry-run` to any command. It shows the plan and change
 
 ## Why use it
 
-- **Nobody grades their own work.** With two or more subscriptions, the model that reviews never comes from the provider that wrote the code.
+- **Nobody grades their own work.** With two or more subscriptions, the model that reviews never comes from the provider that wrote the code. It also gets your original request, to catch work that solved the wrong problem.
+- **Permissions come first.** Before it creates agents, the wizard checks if they would get full access to your computer, and offers Auto.
 - **A plan runs out, work goes on.** `switch --to codex` moves only the paused agents, conversations included. Run it again later to bring them home.
 - **It moves your OpenBot agents.** Names, groups, instructions, models, folders, skills and routines. OpenBot is only read.
 - **Your team is a file.** `team.json` can be reviewed, versioned and shared like code.

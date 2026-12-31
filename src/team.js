@@ -37,6 +37,9 @@ export function validate(team) {
   return problems;
 }
 
+const REVIEW_SCOPE = "## Check the request first\nYou need the owner's original request, word for word, not only the lead's summary or the diff. If it is missing, ask the lead for it before you start.\n\n1. Does the work solve what the owner asked for? If not, it fails, even when every test passes.\n2. Do the lead's criteria match the request? Report anything lost, added or misread.\n3. Then do your own review.";
+const LEAD_REVIEW = "For every review, include the owner's original request word for word, your criteria and where the change is. Do not summarize the request: the reviewer checks your reading of it too.";
+
 export function agentMarkdown(team, group, a) {
   const s = [`# ${a.name}${a.role ? ` · ${a.role}` : ""}`];
   if (a.instructions) s.push(a.instructions.trim());
@@ -44,8 +47,10 @@ export function agentMarkdown(team, group, a) {
     s.push(`## Mission\n${a.mission}`);
     if (a.does?.length) s.push(`## You own\n${bulletList(a.does)}`);
     if (a.output?.length) s.push(`## You return\n${bulletList(a.output)}`);
+    if (a.kind === "review") s.push(REVIEW_SCOPE);
   }
-  if (a.lead) s.push("## How you delegate\nFind the agent's thread by its title with the `t3-code` tools and send it one message with: goal, limits, files or folder, output you expect, and what done means. Use two or three agents at a time. Answer yourself when one agent is enough.\n\nFor code, use one task, one thread, one worktree, one pull request: launch the thread in the project of the repository with a new worktree, give it the title of the task, and tell it to read the full path of the role file in this folder first. Two tasks that touch the same files run one after the other.");
+  // An exported lead already carries this section in its instructions.
+  if (a.lead && !a.instructions?.includes("## How you delegate")) s.push("## How you delegate\nFind the agent's thread by its title with the `t3-code` tools and send it one message with: goal, limits, files or folder, output you expect, and what done means. Use two or three agents at a time. Answer yourself when one agent is enough.\n\nFor code, use one task, one thread, one worktree, one pull request: launch the thread in the project of the repository with a new worktree, give it the title of the task, and tell it to read the full path of the role file in this folder first. Two tasks that touch the same files run one after the other.\n\n" + LEAD_REVIEW);
   const never = [...(a.never ?? []), ...(a.instructions ? [] : team.rules ?? [])];
   if (never.length) s.push(`## Limits\n${bulletList(never)}`);
   const folders = [...new Set([...(a.folders ?? []), ...(group.folders ?? [])])].map(expand);

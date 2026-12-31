@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createInT3, exportTeam, writeFiles } from "./apply.js";
-import { checkup, fixSettings, SETTINGS } from "./doctor.js";
+import { checkup, fixSettings, newThreadsHaveFullAccess, SETTINGS } from "./doctor.js";
 import { COLORS, GLYPHS } from "./icons.js";
 import { PROVIDERS, resolveModel, routeModels, switchProviders } from "./models.js";
 import { applyTheme, THEMES } from "./names.js";
@@ -165,17 +165,39 @@ function plan(team) {
   return [`${c.dim("Folder")}  ${tilde(expand(team.root))}`, `${c.dim("Load")}    ${Object.entries(byProvider).map(([k, n]) => `${k} ${n}`).join("  ")}`, ...lines].join("\n");
 }
 
+/** Runs before any agent exists, because agents keep the mode they start with. */
+async function checkPermissions(o) {
+  if (!newThreadsHaveFullAccess()) return;
+  const risk = "New agents would start with Full access to this computer. A worktree or a linked folder does not limit that.";
+  if (o["dry-run"] || o.yes) { p.log.warn(`${risk} To start them in Auto, run "t3-teamkit doctor --fix" first.`); return; }
+  p.log.warn(risk);
+  const choice = await ask(p.select({
+    message: "Which permissions should new agents start with?", initialValue: "auto",
+    options: [
+      { value: "auto", label: "Auto (recommended)", hint: "changes the T3 Code default for all new threads, with a backup" },
+      { value: "full", label: "Full access", hint: "keep the T3 Code setting" },
+      { value: "stop", label: "Stop here", hint: "create nothing" },
+    ],
+  }));
+  if (choice === "stop") throw new Cancelled();
+  if (choice === "auto") {
+    const backup = fixSettings(["defaultRuntimeMode"]);
+    p.log.success(`New threads now start in Auto.${backup ? ` Backup: ${tilde(backup)}` : ""}`);
+  }
+}
+
 async function build(team, o, { base, warn = [] }) {
   const problems = validate(team);
   if (problems.length) { p.log.error(`This team file needs ${problems.length} fix(es):\n${problems.map((x) => `- ${x}`).join("\n")}`); return 1; }
   const count = allAgents(team).length;
   p.note(plan(team), `${team.name}: ${team.groups.length} group(s), ${count} agent(s)`);
   for (const w of warn) p.log.warn(w);
-  if (o["dry-run"]) { p.outro("Dry run. Nothing was changed."); return 0; }
+  if (o["dry-run"]) { if (!o["files-only"]) await checkPermissions(o); p.outro("Dry run. Nothing was changed."); return 0; }
   if (!o.yes) {
     if (!interactive()) { console.error("Add --yes to create it without questions, or --dry-run to only see it."); return 1; }
     if (!(await ask(p.confirm({ message: o["files-only"] ? "Write these files?" : "Create this team in T3 Code?" })))) throw new Cancelled();
   }
+  if (!o["files-only"]) await checkPermissions(o);
   const root = writeFiles(team, base);
   p.log.success(`Files written to ${tilde(root)}`);
   if (o["files-only"]) { p.outro(`When you are ready: t3-teamkit apply "${tilde(path.join(root, "team.json"))}"`); return 0; }

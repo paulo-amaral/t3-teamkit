@@ -55,6 +55,16 @@ export async function checkup() {
   return out;
 }
 
+/** Would a new T3 Code thread start with Full access? Settings we cannot read count as yes. */
+export function newThreadsHaveFullAccess() {
+  const setting = SETTINGS.find((s) => s.key === "defaultRuntimeMode");
+  try {
+    const file = t3.settingsFile();
+    const settings = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+    return !isJsonObject(settings) || !setting.good(settings[setting.key] ?? setting.absent);
+  } catch { return true; }
+}
+
 /** Changes only the keys you picked, after a backup. T3 Code reads the file again by itself. */
 export function fixSettings(keys) {
   const file = t3.settingsFile();
