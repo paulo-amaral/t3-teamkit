@@ -12,7 +12,9 @@ Product, design, engineering, QA and security agents that work together on the s
 
 [Quick start](#quick-start) · [Teams](#pick-a-team) · [Move from OpenBot](#move-from-openbot-to-t3-code) · [Best practices](docs/best-practices.md) · [Worktrees](docs/worktrees.md) · [Português](README.pt-BR.md)
 
-<img src="assets/team-in-t3-code.png" alt="A 14-agent AI dev team in the T3 Code sidebar, grouped into Product, Design, Engineering, Quality and Operations" width="900">
+<img src="assets/team-in-t3-code.png" alt="Five groups in the T3 Code sidebar, with Engineering and Quality expanded and QA checking guest checkout" width="900">
+
+<em>Simulated workspace with the 14 agents from the <code>full</code> template. The lead shares the original request with QA for review.</em>
 
 </div>
 

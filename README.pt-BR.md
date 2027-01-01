@@ -8,7 +8,9 @@ Agentes de produto, design, engenharia, QA e segurança que trabalham juntos nas
 
 [English](README.md)
 
-<img src="assets/team-in-t3-code.png" alt="Time de 14 agentes na barra lateral do T3 Code" width="900">
+<img src="assets/team-in-t3-code.png" alt="Cinco grupos na barra lateral do T3 Code, com Engenharia e Qualidade expandidos e QA testando a compra sem cadastro" width="900">
+
+<em>Simulação com os 14 agentes do modelo <code>full</code>. O líder repassa o pedido original para a equipe de QA revisar.</em>
 
 </div>
 
