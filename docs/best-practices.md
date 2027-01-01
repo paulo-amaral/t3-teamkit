@@ -12,7 +12,7 @@ What we learned running named, long-lived agents in T3 Code. Items marked **auto
 
 ## Models and plans
 
-6. **Let a different provider review.** Models from one family tend to miss the same things. **auto**
+6. **Let a different provider review.** Models from one family tend to miss the same things. Give the reviewer your original request too, so it can catch work that solved the wrong problem. **auto**
 7. **Save the strongest model for decisions and review.** Writing, terminal work and quick edits run well on a mid-size model. **auto**
 8. **Have a second provider before you need it.** When a plan hits its limit, run `t3-teamkit switch <folder> --to codex`. Threads keep their conversation.
 9. **Start a new task with a clean context.** Long threads cost more on every turn. Use `/clear`, then say "Read agents/backend.md again".
@@ -25,7 +25,7 @@ What we learned running named, long-lived agents in T3 Code. Items marked **auto
 
 ## Safety
 
-13. **Use Auto, not Full access.** T3 Code starts new threads with Full access unless you change it. `doctor --fix` sets Auto.
+13. **Use Auto, not Full access.** T3 Code starts new threads with Full access unless you change it. `t3-teamkit` checks this before it creates agents and offers Auto. With `--yes` it only warns, so run `doctor --fix` first. Agents you already have keep their mode.
 14. **Never paste a secret in a chat.** Agents call `request_secret` and T3 Code shows you a private card. **auto**
 15. **Linked folders are not a wall.** They tell the agent where to work. The permission mode decides what it can do. Keep client data out of projects that do not need it.
 16. **Check your contracts.** What an agent reads goes to that agent's model provider. Keep confidential work on providers you are allowed to use.

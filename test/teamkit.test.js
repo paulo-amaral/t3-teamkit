@@ -3,11 +3,11 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { checkup, fixSettings } from "../src/doctor.js";
+import { checkup, fixSettings, newThreadsHaveFullAccess } from "../src/doctor.js";
 import { PROVIDERS, resolveModel, routeModels } from "../src/models.js";
 import { applyTheme } from "../src/names.js";
 import { readOpenBot, toTeam } from "../src/openbot.js";
-import { agentTitle, allAgents, groupMarkdown, validate } from "../src/team.js";
+import { agentMarkdown, agentTitle, allAgents, groupMarkdown, validate } from "../src/team.js";
 import { redact, slug } from "../src/util.js";
 import { fakeOpenBot, fakeT3, t3State, tmp } from "./helpers.js";
 
@@ -153,6 +153,23 @@ for (const json of ["null", "[]", "1", '"x"']) test(`doctor --fix refuses settin
   assert.deepEqual(fs.readdirSync(userdata), ["settings.json"]);
 });
 
+test("malformed settings identify the file without exposing or changing its contents", (t) => {
+  const dir = tmp(), env = process.env, userdata = path.join(dir, "userdata");
+  t.after(() => { process.env = env; });
+  process.env = { ...env, T3CODE_HOME: dir };
+  fs.mkdirSync(userdata);
+  const file = path.join(userdata, "settings.json"), raw = "private-value{";
+  fs.writeFileSync(file, raw);
+  assert.throws(() => fixSettings(["defaultRuntimeMode"]), (error) => {
+    assert.ok(error.message.includes(file));
+    assert.match(error.message, /not valid JSON/);
+    assert.doesNotMatch(error.message, /private-value/);
+    return true;
+  });
+  assert.equal(fs.readFileSync(file, "utf8"), raw);
+  assert.deepEqual(fs.readdirSync(userdata), ["settings.json"]);
+});
+
 test("doctor --fix changes only the chosen keys and keeps a backup", () => {
   const dir = tmp(); process.env.T3CODE_HOME = dir;
   fs.mkdirSync(path.join(dir, "userdata"));
@@ -162,6 +179,49 @@ test("doctor --fix changes only the chosen keys and keeps a backup", () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(file)), { mine: 1, defaultRuntimeMode: "auto", sidebarAutoSettleAfterDays: null });
   assert.match(fs.readFileSync(backup, "utf8"), /full-access/);
   delete process.env.T3CODE_HOME;
+});
+
+test("reviewers check the original request, and the lead passes it on", () => {
+  for (const id of IDS) {
+    const team = template(id);
+    for (const { group, agent } of team.groups.flatMap((group) => group.agents.map((agent) => ({ group, agent })))) {
+      const text = agentMarkdown(team, group, agent);
+      assert.equal(text.includes("## Check the request first"), agent.kind === "review", `${id}/${agent.name}`);
+      assert.equal(text.includes("original request word for word"), Boolean(agent.lead), `${id}/${agent.name}`);
+      if (agent.lead) assert.equal(agentMarkdown(team, group, { ...agent, instructions: text }).split("## How you delegate").length, 2);
+    }
+  }
+});
+
+test("custom reviewers and existing leads get review instructions exactly once", () => {
+  const team = template("lean"), group = team.groups[0];
+  const agent = { name: "QA", kind: "review", lead: true, instructions: "## How you delegate\nKeep this rule." };
+  for (let pass = 0; pass < 2; pass++) {
+    agent.instructions = agentMarkdown(team, group, agent);
+    for (const phrase of ["Keep this rule.", "## How you delegate", "## Check the request first", "original request word for word"]) {
+      assert.equal(agent.instructions.split(phrase).length, 2, phrase);
+    }
+  }
+});
+
+test("full access is reported before any agent is created", (t) => {
+  const dir = tmp(), bin = fakeT3(dir), old = process.env.T3CODE_HOME;
+  t.after(() => { if (old === undefined) delete process.env.T3CODE_HOME; else process.env.T3CODE_HOME = old; });
+  process.env.T3CODE_HOME = dir;
+  fs.mkdirSync(path.join(dir, "userdata"));
+  const file = path.join(dir, "userdata/settings.json");
+  assert.equal(newThreadsHaveFullAccess(), true);
+  for (const [json, full] of [["{}", true], ["{", true], ["[]", true], ['{"defaultRuntimeMode":"full-access"}', true], ['{"defaultRuntimeMode":"auto"}', false]]) {
+    fs.writeFileSync(file, json);
+    assert.equal(newThreadsHaveFullAccess(), full, json);
+  }
+  const env = { PATH: `${bin}${path.delimiter}${process.env.PATH}`, HOME: path.join(dir, "home"), T3CODE_HOME: dir };
+  const args = (name) => ["create", "--template", "lean", "--providers", "claude", "--root", path.join(dir, name), "--yes"];
+  assert.doesNotMatch(cli(args("safe"), env).stdout, /Full access/);
+  fs.writeFileSync(file, "{}");
+  const out = cli(args("open"), env).stdout;
+  assert.ok(out.indexOf("Full access") > 0 && out.indexOf("Full access") < out.indexOf("Files written"), out);
+  assert.equal(fs.readFileSync(file, "utf8"), "{}");
 });
 
 test("small helpers", () => {

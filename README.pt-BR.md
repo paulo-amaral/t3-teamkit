@@ -8,7 +8,9 @@ Agentes de produto, design, engenharia, QA e segurança que trabalham juntos nas
 
 [English](README.md)
 
-<img src="assets/team-in-t3-code.png" alt="Time de 14 agentes na barra lateral do T3 Code" width="900">
+<img src="assets/team-in-t3-code.png" alt="Cinco grupos na barra lateral do T3 Code, com Engenharia e Qualidade expandidos e QA testando a compra sem cadastro" width="900">
+
+<em>Simulação com os 14 agentes do modelo <code>full</code>. O líder repassa o pedido original para a equipe de QA revisar.</em>
 
 </div>
 
@@ -24,9 +26,10 @@ Responda às perguntas e fale com o **👑 Lead · start here**. Para ver o plan
 
 ## Por que usar
 
-- **Ninguém corrige a própria prova.** Com duas ou mais assinaturas, quem revisa nunca é do fornecedor que escreveu o código.
+- **Ninguém corrige a própria prova.** Com duas ou mais assinaturas, quem revisa nunca é do fornecedor que escreveu o código. O líder recebe a instrução de repassar o pedido original palavra por palavra. Quem revisa confere primeiro o pedido e o solicita se estiver faltando.
+- **Permissões antes da criação.** Se os novos agentes tiverem acesso total ao computador, o assistente oferece o modo Auto. Com `--yes`, ele apenas avisa e mantém a configuração atual.
 - **Uma assinatura acabou, o trabalho continua.** `switch --to codex` move só os agentes parados, com a conversa. Depois eles voltam.
-- **Traz os seus agentes do OpenBot.** Nomes, grupos, instruções, modelos, pastas, skills e rotinas. O OpenBot só é lido.
+- **Traz os seus agentes do OpenBot.** Nomes, grupos, instruções, modelos, pastas, skills e rotinas. O OpenBot só é lido. Para definir as funções, importe com `--files-only`, marque os revisores com `"kind": "review"` e o líder com `"lead": true` no `team.json` e execute `t3-teamkit apply ./my-agents/team.json --root ./novo-time` com o caminho da exportação e uma pasta de destino vazia. O comando preserva os arquivos de agentes existentes.
 - **O time é um arquivo.** Dá para revisar, versionar e compartilhar o `team.json`.
 - **Pode rodar de novo.** Cria só o que falta e não apaga as instruções que você editou.
 
